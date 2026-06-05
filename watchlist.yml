@@ -1,0 +1,39 @@
+# ---------------------------------------------------------------------------
+# Watchlist + sampling config for the daily options snapshot.
+#
+# Credit math (Starter Trial = 10,000 credits/day, billed per option symbol
+# returned because the trial cannot use the cheap cached feed):
+#
+#   credits/run  ~=  sum over symbols of  ( 1  +  expirations * strike_limit * 2 )
+#
+# e.g. 5 symbols, 6 expirations each, strike_limit 25:
+#   5 * (1 + 6 * 25 * 2) = 5 * 301 = 1,505 credits/run.  Two runs/day = ~3,010.
+# Comfortably under 10,000. Grow the watchlist with this in mind.
+# ---------------------------------------------------------------------------
+
+symbols:
+  - NVDA
+  - MU
+  # - AAPL
+  # - AMD
+  # - SMCI
+
+# Which expirations to track for each symbol.
+expirations:
+  # 'dte_window' pulls every listed expiration whose days-to-expiration falls
+  # in [min, max]; 'max_count' caps how many of the nearest ones we keep.
+  dte_min: 0
+  dte_max: 60
+  max_count: 6
+  # To pin exact dates instead, set:
+  # explicit: ["2026-06-19", "2026-07-17"]
+
+# Strikes: strikeLimit returns this many strikes centered on the money,
+# per expiration, per side. Smaller = fewer credits, tighter focus near spot.
+strikes:
+  limit: 25
+
+# Server-side filters to drop dead contracts (and save credits/rows).
+filters:
+  min_open_interest: 0   # raise (e.g. 50) to ignore illiquid strikes
+  min_volume: 0
